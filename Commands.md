@@ -65,7 +65,7 @@ namespace MyFirstBot
 Now if we go into a group with the bot and type "!test" the bot _should_ respond with "Hello World!". If it does, congrats! You've setup your first (of many) bot commands!
 
 ### Explaination
-Each command method is signified by an attribute that inherits from `IMessageFilter`, the most common of which is `[Command("")]`, this tells the bot what to look for in chat to trigger this command. You can have one or more IMessageFilter attributes on a class, but _all_ of them have to pass for the command to be triggered. You also need at _least_ one of the attributes for the bot to trigger the command.
+Each command method is signified by an attribute that inherits from `IMessageFilter`, the most common of which is `[Command("")]`, this tells the bot what to look for in chat to trigger this command. You can have one or more IMessageFilter attributes on a class, but _all_ of them have to pass for the command to be triggered. You also need at _least_ one of the attributes for the bot to trigger the command, however, if a Prefix is specified in the command builder, then the message will need to start with the prefix inorder to trigger the attributes.
 
 The `WolfContext` abstract class that we're inheriting from gives us access to a few helpful variables related to the group, user and message that was sent to trigger the command. This includes things like:
 * `Client` which is the bot account that triggered this command.
