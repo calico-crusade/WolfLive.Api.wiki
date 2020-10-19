@@ -7,6 +7,11 @@ PM> Install-Package WolfLive.Api.Commands
 To get started with a command, we need to create a simple command class
 
 ```CSharp
+using System;
+using System.Threading.Tasks;
+using WolfLive.Api;
+using WolfLive.Api.Commands;
+
 namespace MyFirstBot.Plugins
 {
     public class MyBotCommands : WolfContext //This is important!
@@ -59,7 +64,7 @@ namespace MyFirstBot
 
 Now if we go into a group with the bot and type "!test" the bot _should_ respond with "Hello World!". If it does, congrats! You've setup your first (of many) bot commands!
 
-## Explaination
+### Explaination
 Each command method is signified by the `[Command("")]` attribute. This tells the bot what to look for in chat to trigger this command.
 
 The `WolfContext` abstract class that we're inheriting from gives us access to a few helpful variables related to the group, user and message that was sent to trigger the command. This includes things like:
@@ -75,3 +80,57 @@ The `WolfContext` abstract class that we're inheriting from gives us access to a
 There are also a ton of extension methods that allow you to interact with Wolf attached to the `WolfContext` class. This includes sending and deleting messages, getting user and group information, etc. Most of these are also available on `IWolfClient` as well.
 
 All command methods and command classes also support dependency injection. Which you can learn more about [here](injection)
+
+## Filters
+There are a collection of Attributes built into `WolfLive.Api.Commands` that allow you to filter messages that trigger commands. These include things like:
+* `CommandAttribute` - This filters messages based on a specific command
+* `GroupOnlyAttribute` - This filters messages to only allow group messages to trigger the command
+* `PrivateOnlyAttribute` - This filters messages to only allow private messages to trigger the command
+* `RoleAttribute` - This filters messages to only allow people of the given role (Admin / Mod / Owner) to trigger the command
+
+All of these attributes implement the `IMessageFilter` interface and are checked against the message whenever the command is run. A command will only be allowed to execute if _all_ the given filters allow the message through. There is a helpful abstract class that implements `IMessageFilter` that can be used gets rid of most of the boiler plating required to get custom filters to work correctly.
+
+You can create custom filters as well, below is an example of a filter that only allows me (alec) to execute a command:
+```CSharp
+using System;
+using System.Threading.Tasks;
+using WolfLive.Api;
+using WolfLive.Api.Commands;
+using WolfLive.Api.Models;
+
+namespace MyFirstBot
+{
+    public class AlecOnlyAttribute : FilterAttribute
+    {
+        public const string AlecsId = "43681734";
+
+        public override Task<bool> Validate(IWolfClient client, CommandMessage message)
+        {
+            var (_, user) = message;
+
+            return Task.FromResult(user.Id == AlecsId);
+        }
+    }
+}
+```
+
+Then to use it, you can just attach it to the command in quest:
+```CSharp
+using System;
+using System.Threading.Tasks;
+using WolfLive.Api;
+using WolfLive.Api.Commands;
+
+namespace MyFirstBot.Plugins
+{
+    public class MyBotCommands : WolfContext //This is important!
+    {
+        [Command("test"), AlecOnly]
+        public async Task TestCommand()
+        {
+            await this.Reply("Hello world!");
+        }
+    }
+}
+```
+Note: C# allows you to shorten the name of attributes automaticaly, so you can just leave off the "Attribute" from the name. 
