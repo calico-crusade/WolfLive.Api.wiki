@@ -88,7 +88,7 @@ There are a collection of Attributes built into `WolfLive.Api.Commands` that all
 * `PrivateOnlyAttribute` - This filters messages to only allow private messages to trigger the command
 * `RoleAttribute` - This filters messages to only allow people of the given role (Admin / Mod / Owner) to trigger the command
 
-All of these attributes implement the `IMessageFilter` interface and are checked against the message whenever the command is run. A command will only be allowed to execute if _all_ the given filters allow the message through. There is a helpful abstract class that implements `IMessageFilter` that can be used gets rid of most of the boiler plating required to get custom filters to work correctly.
+All of these attributes implement the `IMessageFilter` interface and are checked against the message whenever the command is run. A command will only be allowed to execute if _all_ the given filters allow the message through. There is a helpful abstract class, `FilterAttribute`, that implements `IMessageFilter` that can be used gets rid of most of the boiler plating required to get custom filters to work correctly.
 
 You can create custom filters as well, below is an example of a filter that only allows me (alec) to execute a command:
 ```CSharp
