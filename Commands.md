@@ -114,7 +114,7 @@ namespace MyFirstBot
 }
 ```
 
-Then to use it, you can just attach it to the command in quest:
+Then to use it, you can just attach it to the command in question:
 ```CSharp
 using System;
 using System.Threading.Tasks;
